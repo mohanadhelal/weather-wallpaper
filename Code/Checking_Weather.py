@@ -16,6 +16,10 @@ base_dir = Path(__file__).resolve().parent.parent
 pics_dir = base_dir / "wallpapers"
 log_path = base_dir / "error_log.txt"
 
+# Atomic lock-file check: touch(exist_ok=False) either creates the file and
+# succeeds, or raises FileExistsError if it already exists - as one
+# indivisible OS-level operation. This closes the race condition where two
+# near-simultaneous launches could both see "no lock file" and both proceed.
 lock_path = base_dir / "wallpaper.lock"
 try:
     lock_path.touch(exist_ok=False)
@@ -24,6 +28,9 @@ except FileExistsError:
 
 API_KEY = os.environ.get("Weather_API_Key", "")
 CITY = os.environ.get("City", "Doha")
+
+HOT_THRESHOLD_C = 40  # if temp exceeds this, always show the "hot" wallpaper,
+                       # regardless of what the weather condition ID says
 
 
 def log_error(message):
@@ -65,7 +72,12 @@ try:
             current_time = get_time(data)
             weather_id = get_weather_id(data)
 
-            if weather_id in Clear:
+            # Temperature check comes first and overrides weather condition:
+            # a "clear" day over the hot threshold should show the hot wallpaper,
+            # not the regular clear one.
+            if temp > HOT_THRESHOLD_C:
+                prefix = "hot"
+            elif weather_id in Clear:
                 prefix = "clear"
             elif weather_id in L_Rain:
                 prefix = "light_rain"
@@ -84,9 +96,9 @@ try:
             set_wallpaper(prefix, period)
 
         except Exception:
-            # i wanted it to run on startup so i had to put this exception because if it crashes on startup, it will not run again.
-            # the JSON, etc. Logs full details instead of crashing the script,
-            # it keeps retrying every 15 minutes rather 
+            # Catches anything: no internet, bad API response, missing keys
+            # in the JSON, etc. Logs full details instead of crashing the
+            # script, so it keeps retrying every 15 minutes rather than dying.
             log_error("Unexpected error:\n" + traceback.format_exc())
 
         time.sleep(900)  # Sleep for 15 minutes before checking the weather again
