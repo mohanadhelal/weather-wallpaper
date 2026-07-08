@@ -30,12 +30,21 @@ Sign up for a free key at [openweathermap.org/api](https://openweathermap.org/ap
 
 ### 4. Set up your `.env` file
 
-Copy `.env.example` to a new file named `.env`, then edit it to add your API key and your city:
+This project reads your API key and city from a file named `.env`. It is **not** included in the repo (it's private to you), so you need to create it yourself from the provided template.
 
+Run this to make a copy of the template:
+```
+copy .env.example .env
+```
+
+Then open `.env` in any text editor (e.g. `notepad .env`) and replace the placeholder text with your real values:
 ```
 Weather_API_Key=your_actual_key_here
 City=Doha
 ```
+Replace `your_actual_key_here` with the real key from step 3, and `Doha` with whichever city you want. Save the file.
+
+> **Note:** the app only reads `.env`, not `.env.example`. If you skip this step or forget to rename the copy, the script will show a "No API key found" message instead of updating your wallpaper.
 
 ### 5. Run it
 
@@ -47,6 +56,16 @@ Double-click `run.bat` in the project folder. Your wallpaper should update withi
 2. Create a shortcut to `run.bat` and place it in the Startup folder that opens.
 
 It'll now launch automatically every time you log into Windows.
+
+## Stopping it
+
+The app runs silently in the background with no visible window, so closing a window won't stop it. To stop it:
+
+1. Press `Ctrl + Shift + Esc` to open Task Manager.
+2. Go to the **Details** tab.
+3. Find `pythonw.exe`, right-click it, and select **End Task**.
+
+If you also set it up to launch on login and want to stop that too, delete the shortcut from your Startup folder (`Win + R` → `shell:startup` → Enter → delete the shortcut there).
 
 ## Adding your own wallpapers
 
